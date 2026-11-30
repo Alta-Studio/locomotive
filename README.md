@@ -26,6 +26,8 @@ Configuration is done through environment variables. See explanation and example
 
 **Notes:**
 
+- Deployment logs can arrive out of timestamp order. Reconnects look back up to 30 seconds and suppress recognized replayed records using all returned log fields and occurrence counts. The cache holds up to 5,000 records; when full, it narrows the reconnect range. Identical records remain ambiguous without stable log IDs, so deduplication is best effort.
+
 - Metadata such as the project, service, and environment names, along with their IDs, are automatically added to the logs that are sent under a `_metadata` attribute.
 
 - Metadata is gathered on startup and then approximately every 10 to 20 minutes. If a project, service, or environment name has changed, the name in the metadata will not be correct until the locomotive refreshes its metadata.
@@ -40,8 +42,9 @@ Configuration is done through environment variables. See explanation and example
 
     **Required**.
 
+    - Both the older UUID tokens and the prefixed tokens Railway now issues work.
+    - Account tokens (`rlwy_acct_…`) and workspace tokens (`rlwy_wksp_…`) work.
     - Project-level tokens do not work.
-    - Team-scoped tokens do not work.
 
     Generate a [Railway API Token](https://railway.com/account/tokens)
 
@@ -280,3 +283,7 @@ Configuration is done through environment variables. See explanation and example
 - `LOCOMOTIVE_WEBHOOK_URL` - `https://{OTEL_COLLECTOR_HOSTNAME}/v1/logs`
 
     The hostname would depend on where you are running your OpenTelemetry Collector. Remember to also add the port if necessary, likely `4318`.
+
+### Production-scoped project authentication
+
+Set `LOCOMOTIVE_RAILWAY_API_KEY` to `project:<project-token>` to use the `Project-Access-Token` header for HTTP and WebSocket requests. The project token must be scoped to the configured environment. Existing account/workspace tokens continue to use Bearer authentication. Do not put token values in source control.

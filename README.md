@@ -283,3 +283,7 @@ Configuration is done through environment variables. See explanation and example
 - `LOCOMOTIVE_WEBHOOK_URL` - `https://{OTEL_COLLECTOR_HOSTNAME}/v1/logs`
 
     The hostname would depend on where you are running your OpenTelemetry Collector. Remember to also add the port if necessary, likely `4318`.
+
+### Production-scoped project authentication
+
+Set `LOCOMOTIVE_RAILWAY_API_KEY` to `project:<project-token>` to use the `Project-Access-Token` header for HTTP and WebSocket requests. The project token must be scoped to the configured environment. Existing account/workspace tokens continue to use Bearer authentication. Do not put token values in source control.

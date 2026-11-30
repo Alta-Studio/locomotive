@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"time"
 
@@ -19,10 +18,11 @@ func (g *GraphQLClient) CreateWebSocketSubscription(ctx context.Context, payload
 		return nil, err
 	}
 
+	name, value := tokenHeader(g.AuthToken)
 	opts := &websocket.DialOptions{
 		HTTPHeader: http.Header{
-			"Authorization": []string{fmt.Sprintf("Bearer %s", g.AuthToken)},
-			"Content-Type":  []string{"application/json"},
+			name:           []string{value},
+			"Content-Type": []string{"application/json"},
 		},
 		Subprotocols: []string{"graphql-transport-ws"},
 	}
